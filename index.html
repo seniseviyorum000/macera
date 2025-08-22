@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zehrama'nın Macerası</title>
+    <style>
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .game-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .title {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            color: #ffd700;
+        }
+        
+        .subtitle {
+            text-align: center;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            color: #e0e0e0;
+        }
+        
+        .story-text {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #ffd700;
+        }
+        
+        .choices {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .choice-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-family: inherit;
+        }
+        
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+            background: linear-gradient(45deg, #ff5252, #d63031);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        
+        .inventory {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .inventory h3 {
+            margin-top: 0;
+            color: #ffd700;
+        }
+        
+        .item {
+            display: inline-block;
+            background: rgba(255, 215, 0, 0.2);
+            padding: 5px 10px;
+            margin: 2px;
+            border-radius: 5px;
+            border: 1px solid #ffd700;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="title">🏰 Zehrama'nın Macerası</h1>
+        <p class="subtitle">Gizemli Büyülü Orman</p>
+        
+        <div class="stats">
+            <div class="stat">
+                <div>❤️ Can</div>
+                <div class="stat-value" id="health">100</div>
+            </div>
+            <div class="stat">
+                <div>⚡ Güç</div>
+                <div class="stat-value" id="power">50</div>
+            </div>
+            <div class="stat">
+                <div>🪙 Altın</div>
+                <div class="stat-value" id="gold">20</div>
+            </div>
+        </div>
+        
+        <div class="story-text" id="story">
+            Adım Zehrama... Büyülü ormanın derinliklerinde kayboldum. Etrafımda yüksek ağaçlar ve gizemli sesler var. Önümde üç farklı yol görüyorum. Ay ışığı altında, her yolun farklı bir gizemi olduğunu hissediyorum. Hangi yolu seçmeliyim?
+        </div>
+        
+        <div class="choices" id="choices">
+            <button class="choice-btn" onclick="makeChoice(1)">🌟 Sol yol - Işıltılı kristallerin olduğu yol</button>
+            <button class="choice-btn" onclick="makeChoice(2)">🌙 Orta yol - Eski taş heykellerin bulunduğu yol</button>
+            <button class="choice-btn" onclick="makeChoice(3)">🔥 Sağ yol - Uzaktan duman çıkan gizemli yol</button>
+        </div>
+        
+        <div class="inventory">
+            <h3>🎒 Envanter</h3>
+            <div id="inventory-items">
+                <span class="item">🗡️ Küçük hançer</span>
+                <span class="item">🧪 Can iksiri</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            health: 100,
+            power: 50,
+            gold: 20,
+            inventory: ['🗡️ Küçük hançer', '🧪 Can iksiri'],
+            currentScene: 1
+        };
+
+        const scenes = {
+            1: {
+                story: "Adım Zehrama... Büyülü ormanın derinliklerinde kayboldum. Etrafımda yüksek ağaçlar ve gizemli sesler var. Önümde üç farklı yol görüyorum. Ay ışığı altında, her yolun farklı bir gizemi olduğunu hissediyorum. Hangi yolu seçmeliyim?",
+                choices: [
+                    { text: "🌟 Sol yol - Işıltılı kristallerin olduğu yol", next: 2 },
+                    { text: "🌙 Orta yol - Eski taş heykellerin bulunduğu yol", next: 3 },
+                    { text: "🔥 Sağ yol - Uzaktan duman çıkan gizemli yol", next: 4 }
+                ]
+            },
+            2: {
+                story: "Kristallerin arasında ilerlerken, büyülü bir peri beliriyor! 'Merhaba Zehrama,' diyor. 'Bu kristaller büyülü güç veriyor, ama dikkatli ol, bazıları tehlikeli...' Bir kristali seçmen gerekiyor.",
+                choices: [
+                    { text: "💎 Mavi kristali al (+20 Güç, -10 Can)", next: 5, power: 20, health: -10 },
+                    { text: "💚 Yeşil kristali al (+30 Can)", next: 5, health: 30 },
+                    { text: "🤝 Peri ile konuş ve yardım iste", next: 6 }
+                ]
+            },
+            3: {
+                story: "Taş heykeller arasında yürürken, birden biri hareket etmeye başlıyor! Taş golem uyanıyor ve sana bakıyor. 'Kim bu topraklarda yürümeye cüret ediyor?' diye gürlüyor. Ne yapacaksın?",
+                choices: [
+                    { text: "⚔️ Golem ile savaş!", next: 7 },
+                    { text: "🎭 Kendini tanıt ve barış teklif et", next: 8 },
+                    { text: "🏃‍♀️ Hızla kaç!", next: 9 }
+                ]
+            },
+            4: {
+                story: "Dumanın çıktığı yere doğru ilerlerken, küçük bir kulübe görüyorsun. İçinde yaşlı bir büyücü var ve sana gülümseyerek bakıyor. 'Hoşgeldin genç savaşçı! Sen büyük bir maceraya çıkmışsın. Sana yardım edebilirim...'",
+                choices: [
+                    { text: "🧙‍♂️ Büyücüden iksir sat (+50 Can, -15 Altın)", next: 10, health: 50, gold: -15 },
+                    { text: "📚 Büyücüden büyü öğren (+30 Güç, -10 Altın)", next: 10, power: 30, gold: -10 },
+                    { text: "🎁 Büyücüyle hikaye paylaş (Sürpriz hediye!)", next: 11 }
+                ]
+            },
+            5: {
+                story: "Kristali aldıktan sonra, ormanın derinliklerine doğru ilerliyorsun. Birden karşına dev bir ejder çıkıyor! Gözleri ateş gibi yanıyor ve 'Bu benim bölgem!' diye kükrediyor. Savaşmaya hazır mısın?",
+                choices: [
+                    { text: "🐉 Ejder ile epik savaş!", next: 12 },
+                    { text: "💎 Kristalini hediye et ve barış yap", next: 13 },
+                    { text: "🧠 Ejderi kandırmaya çalış", next: 14 }
+                ]
+            },
+            6: {
+                story: "Peri sana büyülü bir harita veriyor! 'Bu harita seni gizli hazineye götürecek,' diyor. Haritayı takip ederek, eski bir mağaraya geliyorsun. İçerden altın ışıklar çıkıyor...",
+                choices: [
+                    { text: "💰 Mağaraya gir ve hazineyi ara", next: 15 },
+                    { text: "🔍 Önce mağarayı dikkatli incele", next: 16 },
+                    { text: "🎒 Hazineyi almadan geri dön", next: 1 }
+                ]
+            },
+            12: {
+                story: "Epik savaş başlıyor! Ejder alevler saçarken, sen de tüm gücünle saldırıyorsun. Uzun bir mücadeleden sonra ejderi yeniyorsun! Ejder saygıyla eğiliyor: 'Sen gerçek bir savaşçısın, bu hazine senindir!' Büyük bir sandık buluyorsun.",
+                choices: [
+                    { text: "🎉 Oyunu bitir - Zafer!", next: 'win' }
+                ]
+            },
+            15: {
+                story: "Mağaranın derinliklerinde efsanevi hazineyi buluyorsun! Altınlar, mücevherler ve büyülü eşyalar... Sen artık zengin ve güçlü bir maceracısın! Tebrikler Zehrama!",
+                choices: [
+                    { text: "🏆 Oyunu bitir - Büyük Zafer!", next: 'win' }
+                ]
+            },
+            win: {
+                story: "🎉 TEBRİKLER ZEHRAMA! 🎉\n\nBüyülü ormanda harika bir macera yaşadın! Tehlikelerle mücadele ettin, büyülü yaratıklarla karşılaştın ve sonunda büyük ödülü kazandın. Sen gerçek bir maceracısın!\n\nMacera burada bitiyor, ama hikayenin devamı hayal gücünde yaşamaya devam edecek...",
+                choices: [
+                    { text: "🔄 Yeni maceraya başla!", next: 1 }
+                ]
+            }
+        };
+
+        function updateStats() {
+            document.getElementById('health').textContent = gameState.health;
+            document.getElementById('power').textContent = gameState.power;
+            document.getElementById('gold').textContent = gameState.gold;
+            
+            const inventoryDiv = document.getElementById('inventory-items');
+            inventoryDiv.innerHTML = gameState.inventory.map(item => 
+                `<span class="item">${item}</span>`
+            ).join('');
+        }
+
+        function makeChoice(choiceIndex) {
+            const currentScene = scenes[gameState.currentScene];
+            const choice = currentScene.choices[choiceIndex - 1];
+            
+            // Stat değişikliklerini uygula
+            if (choice.health) {
+                gameState.health = Math.max(0, Math.min(100, gameState.health + choice.health));
+            }
+            if (choice.power) {
+                gameState.power = Math.max(0, gameState.power + choice.power);
+            }
+            if (choice.gold) {
+                gameState.gold = Math.max(0, gameState.gold + choice.gold);
+            }
+            if (choice.item) {
+                gameState.inventory.push(choice.item);
+            }
+            
+            // Sonraki sahneye geç
+            if (choice.next === 'win') {
+                gameState.currentScene = 'win';
+            } else if (choice.next === 1) {
+                // Oyunu baştan başlat
+                gameState = {
+                    health: 100,
+                    power: 50,
+                    gold: 20,
+                    inventory: ['🗡️ Küçük hançer', '🧪 Can iksiri'],
+                    currentScene: 1
+                };
+            } else {
+                gameState.currentScene = choice.next;
+            }
+            
+            displayScene();
+        }
+
+        function displayScene() {
+            const scene = scenes[gameState.currentScene];
+            
+            document.getElementById('story').innerHTML = scene.story.replace(/\n/g, '<br>');
+            
+            const choicesDiv = document.getElementById('choices');
+            choicesDiv.innerHTML = scene.choices.map((choice, index) => 
+                `<button class="choice-btn" onclick="makeChoice(${index + 1})">${choice.text}</button>`
+            ).join('');
+            
+            updateStats();
+        }
+
+        // Oyunu başlat
+        displayScene();
+    </script>
+</body>
+</html>
